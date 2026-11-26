@@ -1,0 +1,10 @@
+/var/log/ircddbgateway/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0644 mmdvm mmdvm
+}

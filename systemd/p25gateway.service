@@ -1,0 +1,17 @@
+[Unit]
+Description=P25Gateway
+After=network-online.target mmdvmhost.service
+Wants=network-online.target
+
+[Service]
+User=mmdvm
+Group=mmdvm
+ExecStartPre=/bin/sleep 10
+ExecStart=/usr/local/bin/P25Gateway /etc/p25gateway
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

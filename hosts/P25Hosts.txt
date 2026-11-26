@@ -1,0 +1,44 @@
+#
+# P25Hosts.txt
+#
+# The format of this file is:
+# TalkGroup_ID  Host_Address  Port
+#
+# Maintained by the MMDVM project — see https://dvref.com for the
+# authoritative registry.  Local additions go in /root/P25Hosts.txt
+# and are merged on update.
+#
+# World Wide
+10100 p25.dvref.com 41000
+# North America
+10200 p25.dvref.com 41000
+# North America TAC1
+10201 p25.dvref.com 41000
+# Europe
+10300 p25.dvref.com 41000
+# Europe TAC1
+10301 p25.dvref.com 41000
+# Pacific
+10400 p25.dvref.com 41000
+# Pacific TAC1
+10401 p25.dvref.com 41000
+# Pacific TAC2
+10402 p25.dvref.com 41000
+# Pacific TAC3
+10403 p25.dvref.com 41000
+# America-Ragchew
+28299 p25.dvref.com 41000
+# Alabama Link
+31010 p25.dvref.com 41000
+# Illinois Link
+31171 p25.dvref.com 41000
+# P25-DMR Gateway
+31665 p25.dvref.com 41000
+# P25 Pi-Star chat
+31672 p25.dvref.com 41000
+# Bridge to YSF, NXDN and DMR
+50525 p25.dvref.com 41000
+# Parrot
+10 p25.dvref.com 41000
+# Disconnect
+9999 0.0.0.0 41000

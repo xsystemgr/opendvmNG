@@ -410,8 +410,13 @@
         <div class="row">
           <div class="field">
             <label for="NxdnStartup">Startup Reflector</label>
-            <input id="NxdnStartup" name="NxdnStartup" class="mono" placeholder="65000" />
-            <div class="hint">Default NXDN reflector (e.g. 65000)</div>
+            <div class="refl-select-wrap">
+              <input id="NxdnStartup" name="NxdnStartup" class="mono" list="nxdnDatalist"
+                     placeholder="65000" autocomplete="off" />
+              <datalist id="nxdnDatalist"></datalist>
+            </div>
+            <div class="refl-count" id="nxdnListCount"></div>
+            <div class="hint">NXDN talkgroup / reflector ID</div>
           </div>
           <div class="field">
             <label for="NxdnRAN">RAN</label>
@@ -427,8 +432,13 @@
         <div class="row">
           <div class="field">
             <label for="P25Startup">Startup Reflector</label>
-            <input id="P25Startup" name="P25Startup" class="mono" placeholder="10100" />
-            <div class="hint">Default P25 reflector (e.g. 10100)</div>
+            <div class="refl-select-wrap">
+              <input id="P25Startup" name="P25Startup" class="mono" list="p25Datalist"
+                     placeholder="10100" autocomplete="off" />
+              <datalist id="p25Datalist"></datalist>
+            </div>
+            <div class="refl-count" id="p25ListCount"></div>
+            <div class="hint">P25 talkgroup / reflector ID</div>
           </div>
           <div class="field">
             <label for="P25NAC">NAC</label>
@@ -888,7 +898,7 @@
           dl.appendChild(opt);
         }
 
-        // Show count
+        // Show D-Star count
         const countEl = document.getElementById('reflListCount');
         if (countEl) {
           const counts = [];
@@ -897,6 +907,36 @@
           if (d.DPlus?.length)  counts.push(`REF: ${d.DPlus.length}`);
           if (d.XLX?.length)    counts.push(`XLX: ${d.XLX.length}`);
           countEl.textContent = counts.length ? counts.join(' · ') : 'No host files found';
+        }
+
+        // Populate P25 datalist
+        const p25dl = document.getElementById('p25Datalist');
+        if (p25dl && Array.isArray(d.P25)) {
+          p25dl.innerHTML = '';
+          d.P25.forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.id;
+            opt.label = `TG ${e.id} — ${e.label}`;
+            opt.textContent = `TG ${e.id} — ${e.label}`;
+            p25dl.appendChild(opt);
+          });
+          const p25cnt = document.getElementById('p25ListCount');
+          if (p25cnt) p25cnt.textContent = `${d.P25.length} talkgroups`;
+        }
+
+        // Populate NXDN datalist
+        const nxdndl = document.getElementById('nxdnDatalist');
+        if (nxdndl && Array.isArray(d.NXDN)) {
+          nxdndl.innerHTML = '';
+          d.NXDN.forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.id;
+            opt.label = `TG ${e.id} — ${e.label}`;
+            opt.textContent = `TG ${e.id} — ${e.label}`;
+            nxdndl.appendChild(opt);
+          });
+          const nxdncnt = document.getElementById('nxdnListCount');
+          if (nxdncnt) nxdncnt.textContent = `${d.NXDN.length} talkgroups`;
         }
 
         // If flags from host files differ from DB, prefer host file state (live config)

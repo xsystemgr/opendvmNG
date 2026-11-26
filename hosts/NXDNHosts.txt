@@ -1,0 +1,26 @@
+#
+# NXDNHosts.txt
+#
+# The format of this file is:
+# TalkGroup_ID  Host_Address  Port
+#
+# Maintained by the MMDVM project — see https://dvref.com for the
+# authoritative registry.  Local additions go in /root/NXDNHosts.txt
+# and are merged on update.
+#
+# World Wide
+65000 nxdn.dvref.com 41400
+# North America
+10200 nxdn.dvref.com 41400
+# Europe
+10300 nxdn.dvref.com 41400
+# Pacific
+10400 nxdn.dvref.com 41400
+# Alabama Link
+31010 nxdn.dvref.com 41400
+# Colorado HD
+31088 nxdn.dvref.com 41400
+# Parrot
+10 nxdn.dvref.com 41400
+# Disconnect
+9999 0.0.0.0 41400

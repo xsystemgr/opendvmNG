@@ -486,27 +486,56 @@ try {
       'DExtra' => '/usr/local/etc/DExtra_Hosts.txt',
       'DPlus'  => '/usr/local/etc/DPlus_Hosts.txt',
       'XLX'    => '/usr/local/etc/XLXHosts.txt',
+      'P25'    => '/usr/local/etc/P25Hosts.txt',
+      'NXDN'   => '/usr/local/etc/NXDNHosts.txt',
     ];
 
     $result = [];
+    // Protocols where entries are numeric TG IDs (P25/NXDN) vs reflector names (D-Star)
+    $numericProtos = ['P25', 'NXDN'];
+
     foreach ($hostFiles as $proto => $path) {
       $entries = [];
       if (file_exists($path) && is_readable($path)) {
         $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $lastComment = '';
         foreach ($lines as $line) {
           $line = trim($line);
-          if ($line === '' || $line[0] === '#') continue;
-          // Format: "REFLECTOR_NAME<whitespace>IP<whitespace>..." or just "REFLECTOR_NAME ..."
+          if ($line === '') continue;
+          if ($line[0] === '#') {
+            // Keep last comment as label for numeric entries
+            $c = ltrim($line, '# ');
+            if ($c !== '') $lastComment = $c;
+            continue;
+          }
           $parts = preg_split('/\s+/', $line, 3);
           if (!empty($parts[0])) {
-            $name = strtoupper($parts[0]);
-            // Skip duplicates
-            if (!in_array($name, $entries, true)) {
-              $entries[] = $name;
+            if (in_array($proto, $numericProtos, true)) {
+              // Numeric TG: store as {id, label} with comment as label
+              $tgId = $parts[0];
+              $label = $lastComment ?: "TG {$tgId}";
+              $key = $tgId;
+              // Skip duplicates
+              $found = false;
+              foreach ($entries as $e) { if ($e['id'] === $key) { $found = true; break; } }
+              if (!$found) {
+                $entries[] = ['id' => $tgId, 'label' => $label];
+              }
+            } else {
+              // D-Star: store as plain name string
+              $name = strtoupper($parts[0]);
+              if (!in_array($name, $entries, true)) {
+                $entries[] = $name;
+              }
             }
+            $lastComment = '';
           }
         }
-        sort($entries);
+        if (in_array($proto, $numericProtos, true)) {
+          usort($entries, fn($a, $b) => intval($a['id']) - intval($b['id']));
+        } else {
+          sort($entries);
+        }
       }
       $result[$proto] = $entries;
     }

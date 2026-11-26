@@ -583,10 +583,12 @@
               <div id="ysf-options" class="dtmf-note" style="display:none"></div>
             </div>
             <div class="refl-item refl-item--grid" id="nxdnRow">
-              <span class="k">NXDN:</span><span id="refl-nxdn" class="v">----</span>
+              <span class="k">NXDN:</span>
+              <a id="refl-nxdn-link" href="#" target="_blank" rel="noopener" class="refl-link"><span id="refl-nxdn" class="v">----</span></a>
             </div>
             <div class="refl-item refl-item--grid" id="p25Row">
-              <span class="k">P25:</span><span id="refl-p25" class="v">----</span>
+              <span class="k">P25:</span>
+              <a id="refl-p25-link" href="#" target="_blank" rel="noopener" class="refl-link"><span id="refl-p25" class="v">----</span></a>
             </div>
           </div>
         </section>
@@ -1184,6 +1186,21 @@
           if (m === "dstar") {
             const link = document.getElementById("refl-dstar-link");
             if (link) link.href = reflectorUrlFromText(val);
+          }
+          // P25/NXDN: Link to dvref.com dashboard
+          if (m === "p25") {
+            const link = document.getElementById("refl-p25-link");
+            if (link) {
+              const tgMatch = val.match(/(\d+)/);
+              link.href = tgMatch ? `https://dvref.com/p25/${tgMatch[1]}` : "https://dvref.com/p25/";
+            }
+          }
+          if (m === "nxdn") {
+            const link = document.getElementById("refl-nxdn-link");
+            if (link) {
+              const tgMatch = val.match(/(\d+)/);
+              link.href = tgMatch ? `https://dvref.com/nxdn/${tgMatch[1]}` : "https://dvref.com/nxdn/";
+            }
           }
         }
       }

@@ -477,6 +477,66 @@ try {
     exit;
   }
 
+  /* =========================
+     D-Star Reflector Lists (from host files)
+     ========================= */
+  if ($q === 'reflector_lists') {
+    $hostFiles = [
+      'DCS'    => '/usr/local/etc/DCS_Hosts.txt',
+      'DExtra' => '/usr/local/etc/DExtra_Hosts.txt',
+      'DPlus'  => '/usr/local/etc/DPlus_Hosts.txt',
+      'XLX'    => '/usr/local/etc/XLXHosts.txt',
+    ];
+
+    $result = [];
+    foreach ($hostFiles as $proto => $path) {
+      $entries = [];
+      if (file_exists($path) && is_readable($path)) {
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+          $line = trim($line);
+          if ($line === '' || $line[0] === '#') continue;
+          // Format: "REFLECTOR_NAME<whitespace>IP<whitespace>..." or just "REFLECTOR_NAME ..."
+          $parts = preg_split('/\s+/', $line, 3);
+          if (!empty($parts[0])) {
+            $name = strtoupper($parts[0]);
+            // Skip duplicates
+            if (!in_array($name, $entries, true)) {
+              $entries[] = $name;
+            }
+          }
+        }
+        sort($entries);
+      }
+      $result[$proto] = $entries;
+    }
+
+    // Also read current ircddb protocol enable flags
+    $ircddbConf = '/etc/ircddbgateway';
+    $flags = [
+      'dcsEnabled'    => '0',
+      'dextraEnabled' => '0',
+      'dplusEnabled'  => '0',
+      'xlxEnabled'    => '0',
+    ];
+    if (file_exists($ircddbConf) && is_readable($ircddbConf)) {
+      $lines = file($ircddbConf, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+      foreach ($lines as $line) {
+        $line = trim($line);
+        if (strpos($line, '=') === false) continue;
+        [$key, $val] = explode('=', $line, 2);
+        $key = trim($key);
+        if (array_key_exists($key, $flags)) {
+          $flags[$key] = trim($val);
+        }
+      }
+    }
+    $result['flags'] = $flags;
+
+    echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
     /* =========================
     LocalConfig (Einzelzeile)
     ========================= */
@@ -529,6 +589,10 @@ try {
         nxdn_ran       AS NxdnRAN,
         p25_startup    AS P25Startup,
         p25_nac        AS P25NAC,
+        dcs_enabled    AS dcsEnabled,
+        dextra_enabled AS dextraEnabled,
+        dplus_enabled  AS dplusEnabled,
+        xlx_enabled    AS xlxEnabled,
         bm_api_key     AS BmApiKey,
         is_new         AS is_new,
         DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at

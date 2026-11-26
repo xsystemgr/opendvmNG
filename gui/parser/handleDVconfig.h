@@ -27,6 +27,10 @@ struct siteData {
 
     // ircddb [] (flat)
     std::string reflector1;
+    std::string dcsEnabled;
+    std::string dextraEnabled;
+    std::string dplusEnabled;
+    std::string xlxEnabled;
 
     // ysf
     std::string Suffix;   // [General]

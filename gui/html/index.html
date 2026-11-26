@@ -1149,11 +1149,22 @@
         }
       }
 
-      function dcsUrlFromText(t) {
-        const s = String(t || "").toUpperCase();
-        // match "DCS001", "DCS 001", optional nachfolgender Buchstabe/Leerzeichen egal
-        const m = s.match(/\bDCS\s*?(\d{3})\b/);
-        return m ? `https://dcs${m[1]}.xreflector.net/#` : "http://xreflector.net/";
+      function reflectorUrlFromText(t) {
+        const s = String(t || "").toUpperCase().trim();
+        let m;
+        // DCS reflectors → xreflector.net
+        m = s.match(/\bDCS\s*?(\d{3})\b/);
+        if (m) return `https://dcs${m[1]}.xreflector.net/#`;
+        // XLX reflectors → xlx dashboard
+        m = s.match(/\bXLX\s*?(\d{3})\b/);
+        if (m) return `http://xlx${m[1]}.ampr.org/`;
+        // REF reflectors → dplus
+        m = s.match(/\bREF\s*?(\d{3})\b/);
+        if (m) return `http://ref${m[1]}.dstargateway.org/`;
+        // XRF reflectors → dextra
+        m = s.match(/\bXRF\s*?(\d{3})\b/);
+        if (m) return `http://xrf${m[1]}.dstargateway.org/`;
+        return "http://xreflector.net/";
       }
 
       function renderReflector(d) {
@@ -1169,10 +1180,10 @@
             el.classList.add("refl-active");
           }
 
-          // nur für D-Star: Link dynamisch setzen
+          // D-Star: Link dynamisch setzen (DCS/REF/XRF/XLX)
           if (m === "dstar") {
             const link = document.getElementById("refl-dstar-link");
-            if (link) link.href = dcsUrlFromText(val);
+            if (link) link.href = reflectorUrlFromText(val);
           }
         }
       }

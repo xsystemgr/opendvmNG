@@ -31,7 +31,8 @@ $expected = [
   'Latitude','Longitude','Height','Location','Description','URL',
   'reflector1','reflector_module','Suffix','Startup','Options',
   'Address','Password','Name', 'BmApiKey',
-  'NxdnStartup','NxdnRAN','P25Startup','P25NAC'
+  'NxdnStartup','NxdnRAN','P25Startup','P25NAC',
+  'dcsEnabled','dextraEnabled','dplusEnabled','xlxEnabled'
 ];
 
 // collect
@@ -84,6 +85,7 @@ try {
       ysf_suffix, ysf_startup, ysf_options,
       dmr_address, dmr_password, dmr_name, bm_api_key,
       nxdn_startup, nxdn_ran, p25_startup, p25_nac,
+      dcs_enabled, dextra_enabled, dplus_enabled, xlx_enabled,
       is_new
     ) VALUES (
       1, :callsign, :module, :dmr_id, :duplex, :rxfreq, :txfreq, :latitude, :longitude, :height,
@@ -91,6 +93,7 @@ try {
       :ysf_suffix, :ysf_startup, :ysf_options,
       :dmr_address, :dmr_password, :dmr_name, :bm_api_key,
       :nxdn_startup, :nxdn_ran, :p25_startup, :p25_nac,
+      :dcs_enabled, :dextra_enabled, :dplus_enabled, :xlx_enabled,
       'GUI'
     )
     ON DUPLICATE KEY UPDATE
@@ -118,6 +121,10 @@ try {
       nxdn_ran         = VALUES(nxdn_ran),
       p25_startup      = VALUES(p25_startup),
       p25_nac          = VALUES(p25_nac),
+      dcs_enabled      = VALUES(dcs_enabled),
+      dextra_enabled   = VALUES(dextra_enabled),
+      dplus_enabled    = VALUES(dplus_enabled),
+      xlx_enabled      = VALUES(xlx_enabled),
       is_new           = 'GUI',
       updated_at       = CURRENT_TIMESTAMP
   ";
@@ -148,6 +155,10 @@ try {
     ':nxdn_ran'         => ($data['NxdnRAN'] ?? '') ?: null,
     ':p25_startup'      => ($data['P25Startup'] ?? '') ?: null,
     ':p25_nac'          => ($data['P25NAC'] ?? '') ?: null,
+    ':dcs_enabled'      => (!empty($data['dcsEnabled']) && $data['dcsEnabled'] !== '0') ? '1' : '0',
+    ':dextra_enabled'   => (!empty($data['dextraEnabled']) && $data['dextraEnabled'] !== '0') ? '1' : '0',
+    ':dplus_enabled'    => (!empty($data['dplusEnabled']) && $data['dplusEnabled'] !== '0') ? '1' : '0',
+    ':xlx_enabled'      => (!empty($data['xlxEnabled']) && $data['xlxEnabled'] !== '0') ? '1' : '0',
   ]);
 
   $count = 0;

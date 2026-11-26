@@ -161,6 +161,27 @@
     input.is-default:focus {
       box-shadow: 0 0 0 3px color-mix(in oklab, var(--err) 30%, transparent);
     }
+
+    /* === TOGGLE SWITCH === */
+    .toggle-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+    .toggle-row label { font-size:13px; color:var(--muted); min-width:60px; }
+    .toggle { position:relative; width:42px; height:24px; flex-shrink:0; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .toggle .slider {
+      position:absolute; inset:0; border-radius:999px; cursor:pointer;
+      background:#333; border:1px solid var(--border); transition:.2s;
+    }
+    .toggle .slider::before {
+      content:""; position:absolute; width:18px; height:18px; border-radius:50%;
+      left:2px; top:2px; background:var(--fg); transition:.2s;
+    }
+    .toggle input:checked + .slider { background:var(--ok); border-color:var(--ok); }
+    .toggle input:checked + .slider::before { transform:translateX(18px); }
+
+    /* === REFLECTOR SELECT with datalist === */
+    .refl-select-wrap { position:relative; }
+    .refl-select-wrap input { padding-right:32px; }
+    .refl-count { font-size:11px; color:var(--muted); margin-top:2px; }
   </style>
 </head>
 <body>
@@ -264,14 +285,43 @@
       <!-- TILE: D-Star -->
       <section class="tile dstar">
         <h2>D-Star</h2>
+
+        <!-- Protocol enable toggles -->
+        <div style="margin-bottom:14px; padding:10px 12px; background:var(--tile-alt); border-radius:10px; border:1px solid var(--border);">
+          <div style="font-size:12px; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:.08em;">Protocols</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 16px;">
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="dcsEnabled" name="dcsEnabled" checked /><span class="slider"></span></label>
+              <label for="dcsEnabled">DCS</label>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="dextraEnabled" name="dextraEnabled" /><span class="slider"></span></label>
+              <label for="dextraEnabled">DExtra (XRF)</label>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="dplusEnabled" name="dplusEnabled" /><span class="slider"></span></label>
+              <label for="dplusEnabled">DPlus (REF)</label>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="xlxEnabled" name="xlxEnabled" /><span class="slider"></span></label>
+              <label for="xlxEnabled">XLX</label>
+            </div>
+          </div>
+        </div>
+
         <div class="row">
           <div class="field">
-            <label for="reflector1">reflector1</label>
-            <input id="reflector1" name="reflector1" class="mono" value="DCS001" required />
-            <div class="hint">e.g. DCS001, DCS002 ...</div>
+            <label for="reflector1">Startup Reflector</label>
+            <div class="refl-select-wrap">
+              <input id="reflector1" name="reflector1" class="mono" list="reflectorDatalist"
+                     value="DCS001" placeholder="DCS001" autocomplete="off" required />
+              <datalist id="reflectorDatalist"></datalist>
+            </div>
+            <div class="refl-count" id="reflListCount"></div>
+            <div class="hint">DCS / REF / XRF / XLX reflector name</div>
           </div>
           <div class="field">
-            <label for="reflector_module">reflector_module</label>
+            <label for="reflector_module">Module</label>
             <select id="reflector_module" name="reflector_module"></select>
           </div>
         </div>
@@ -773,6 +823,16 @@
         setVal('reflector1',        pick('reflector1'));
         setVal('reflector_module',  (pick('reflector_module') || pick('Module') || 'B').toString().slice(0,1).toUpperCase());
 
+        // D-Star protocol toggles
+        const setChk = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = (val === '1' || val === 1 || val === true);
+        };
+        setChk('dcsEnabled',    pick('dcsEnabled'));
+        setChk('dextraEnabled', pick('dextraEnabled'));
+        setChk('dplusEnabled',  pick('dplusEnabled'));
+        setChk('xlxEnabled',    pick('xlxEnabled'));
+
         // YSF
         setVal('Suffix',        pick('Suffix'));
         setVal('Startup',       pick('Startup'));
@@ -798,6 +858,65 @@
         } catch (e) {
           console.error('preload failed', e);
         }
+    })();
+
+    // === Load D-Star reflector lists from host files ===
+    (async function loadReflectorLists() {
+      try {
+        const r = await fetch('api.php?q=reflector_lists', { cache: 'no-store' });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (!d || typeof d !== 'object') return;
+
+        // Populate datalist with all available reflectors
+        const dl = document.getElementById('reflectorDatalist');
+        if (!dl) return;
+
+        const allRefls = [];
+        for (const proto of ['DCS', 'DExtra', 'DPlus', 'XLX']) {
+          if (Array.isArray(d[proto])) {
+            d[proto].forEach(name => allRefls.push(name));
+          }
+        }
+        allRefls.sort();
+
+        // Build datalist options
+        dl.innerHTML = '';
+        for (const name of allRefls) {
+          const opt = document.createElement('option');
+          opt.value = name;
+          dl.appendChild(opt);
+        }
+
+        // Show count
+        const countEl = document.getElementById('reflListCount');
+        if (countEl) {
+          const counts = [];
+          if (d.DCS?.length)    counts.push(`DCS: ${d.DCS.length}`);
+          if (d.DExtra?.length) counts.push(`XRF: ${d.DExtra.length}`);
+          if (d.DPlus?.length)  counts.push(`REF: ${d.DPlus.length}`);
+          if (d.XLX?.length)    counts.push(`XLX: ${d.XLX.length}`);
+          countEl.textContent = counts.length ? counts.join(' · ') : 'No host files found';
+        }
+
+        // If flags from host files differ from DB, prefer host file state (live config)
+        if (d.flags) {
+          const setChk = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.checked = (val === '1');
+          };
+          // Only override if DB had no values (empty string / null)
+          const dcsEl = document.getElementById('dcsEnabled');
+          if (dcsEl && !dcsEl.dataset.fromDb) {
+            setChk('dcsEnabled',    d.flags.dcsEnabled);
+            setChk('dextraEnabled', d.flags.dextraEnabled);
+            setChk('dplusEnabled',  d.flags.dplusEnabled);
+            setChk('xlxEnabled',    d.flags.xlxEnabled);
+          }
+        }
+      } catch (e) {
+        console.error('reflector list load failed', e);
+      }
     })();
 
   </script>

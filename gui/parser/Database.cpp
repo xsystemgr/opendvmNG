@@ -125,6 +125,11 @@ bool Database::createTableIfNeeded() noexcept {
     exec("ALTER TABLE config_inbox ADD COLUMN nxdn_ran     VARCHAR(255) NULL;");
     exec("ALTER TABLE config_inbox ADD COLUMN p25_startup  VARCHAR(255) NULL;");
     exec("ALTER TABLE config_inbox ADD COLUMN p25_nac      VARCHAR(255) NULL;");
+    // Schema migration: add D-Star protocol enable flags
+    exec("ALTER TABLE config_inbox ADD COLUMN dcs_enabled    VARCHAR(8) NOT NULL DEFAULT '1';");
+    exec("ALTER TABLE config_inbox ADD COLUMN dextra_enabled VARCHAR(8) NOT NULL DEFAULT '0';");
+    exec("ALTER TABLE config_inbox ADD COLUMN dplus_enabled  VARCHAR(8) NOT NULL DEFAULT '0';");
+    exec("ALTER TABLE config_inbox ADD COLUMN xlx_enabled    VARCHAR(8) NOT NULL DEFAULT '0';");
     // ALTER on existing column silently fails — that's fine
 
     return true;
@@ -224,6 +229,10 @@ bool Database::writeSiteData(const siteData& s) noexcept {
     q += "nxdn_ran='"          + esc(s.NxdnRAN)     + "',";
     q += "p25_startup='"       + esc(s.P25Startup)  + "',";
     q += "p25_nac='"           + esc(s.P25NAC)      + "',";
+    q += "dcs_enabled='"      + esc(s.dcsEnabled)    + "',";
+    q += "dextra_enabled='"   + esc(s.dextraEnabled) + "',";
+    q += "dplus_enabled='"    + esc(s.dplusEnabled)  + "',";
+    q += "xlx_enabled='"      + esc(s.xlxEnabled)    + "',";
     q += "is_new='BACKEND' ";
     q += "WHERE id=1";
 
@@ -265,7 +274,11 @@ bool Database::readSiteData(siteData& s) noexcept {
         " nxdn_ran,"          // 20
         " p25_startup,"       // 21
         " p25_nac,"           // 22
-        " is_new"             // 23
+        " dcs_enabled,"       // 23
+        " dextra_enabled,"    // 24
+        " dplus_enabled,"     // 25
+        " xlx_enabled,"       // 26
+        " is_new"             // 27
         " FROM config_inbox WHERE id=1 LIMIT 1";
 
     if (mysql_query(conn_, q) != 0) {
@@ -295,7 +308,7 @@ bool Database::readSiteData(siteData& s) noexcept {
     };
 
     // Check: is_new muss "GUI" enthalten
-    const std::string is_new = get(23);
+    const std::string is_new = get(27);
     if (is_new.find("GUI") == std::string::npos) {
         mysql_free_result(res);
         //last_error_ = "readSiteData: is_new != GUI (current: '" + is_new + "')";
@@ -327,6 +340,10 @@ bool Database::readSiteData(siteData& s) noexcept {
     s.NxdnRAN      = get(20);
     s.P25Startup   = get(21);
     s.P25NAC       = get(22);
+    s.dcsEnabled    = get(23);
+    s.dextraEnabled = get(24);
+    s.dplusEnabled  = get(25);
+    s.xlxEnabled    = get(26);
 
     // Result vor dem nächsten Query freigeben
     mysql_free_result(res);

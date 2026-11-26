@@ -32,7 +32,11 @@ void handleDVconfig::readConfig() {
     site.Module      = host_renderer.findValue("D-Star",  "Module");
 
     // ircddb (flat)
-    site.reflector1  = ircddb_renderer.findValue("", "reflector1");
+    site.reflector1    = ircddb_renderer.findValue("", "reflector1");
+    site.dcsEnabled    = ircddb_renderer.findValue("", "dcsEnabled");
+    site.dextraEnabled = ircddb_renderer.findValue("", "dextraEnabled");
+    site.dplusEnabled  = ircddb_renderer.findValue("", "dplusEnabled");
+    site.xlxEnabled    = ircddb_renderer.findValue("", "xlxEnabled");
 
     // ysf
     site.Suffix      = ysf_renderer.findValue("General", "Suffix");
@@ -104,6 +108,10 @@ bool handleDVconfig::saveConfig() {
     chg_ircddb |= ircddb_renderer.setValue("ircddbUsername",  site.Callsign     , /*section*/"");
     chg_ircddb |= ircddb_renderer.setValue("dplusLogin",      site.Callsign     , /*section*/"");
     chg_ircddb |= ircddb_renderer.setValue("reflector1",      site.reflector1   , /*section*/"");
+    chg_ircddb |= ircddb_renderer.setValue("dcsEnabled",      site.dcsEnabled   , /*section*/"");
+    chg_ircddb |= ircddb_renderer.setValue("dextraEnabled",   site.dextraEnabled, /*section*/"");
+    chg_ircddb |= ircddb_renderer.setValue("dplusEnabled",    site.dplusEnabled , /*section*/"");
+    chg_ircddb |= ircddb_renderer.setValue("xlxEnabled",      site.xlxEnabled   , /*section*/"");
 
     // /etc/ysfgateway
     chg_ysf = ysf_renderer.setValue("Callsign",       site.Callsign,  "General");

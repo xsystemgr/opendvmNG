@@ -30,7 +30,8 @@ $expected = [
   'Callsign','Module','Id','Duplex','RXFrequency','TXFrequency',
   'Latitude','Longitude','Height','Location','Description','URL',
   'reflector1','reflector_module','Suffix','Startup','Options',
-  'Address','Password','Name', 'BmApiKey'
+  'Address','Password','Name', 'BmApiKey',
+  'NxdnStartup','NxdnRAN','P25Startup','P25NAC'
 ];
 
 // collect
@@ -79,15 +80,17 @@ try {
   $sql = "
     INSERT INTO config_inbox (
       id, callsign, module, dmr_id, duplex, rxfreq, txfreq, latitude, longitude, height,
-      location, description, url, reflector1, 
+      location, description, url, reflector1,
       ysf_suffix, ysf_startup, ysf_options,
-      dmr_address, dmr_password, dmr_name,bm_api_key,
+      dmr_address, dmr_password, dmr_name, bm_api_key,
+      nxdn_startup, nxdn_ran, p25_startup, p25_nac,
       is_new
     ) VALUES (
       1, :callsign, :module, :dmr_id, :duplex, :rxfreq, :txfreq, :latitude, :longitude, :height,
-      :location, :description, :url, :reflector1, 
+      :location, :description, :url, :reflector1,
       :ysf_suffix, :ysf_startup, :ysf_options,
-      :dmr_address, :dmr_password, :dmr_name,:bm_api_key,
+      :dmr_address, :dmr_password, :dmr_name, :bm_api_key,
+      :nxdn_startup, :nxdn_ran, :p25_startup, :p25_nac,
       'GUI'
     )
     ON DUPLICATE KEY UPDATE
@@ -111,6 +114,10 @@ try {
       dmr_password     = VALUES(dmr_password),
       dmr_name         = VALUES(dmr_name),
       bm_api_key       = VALUES(bm_api_key),
+      nxdn_startup     = VALUES(nxdn_startup),
+      nxdn_ran         = VALUES(nxdn_ran),
+      p25_startup      = VALUES(p25_startup),
+      p25_nac          = VALUES(p25_nac),
       is_new           = 'GUI',
       updated_at       = CURRENT_TIMESTAMP
   ";
@@ -137,6 +144,10 @@ try {
     ':dmr_password'     => $data['Password'] ?: null,
     ':dmr_name'         => $data['Name'] ?: null,
     ':bm_api_key'       => ($data['BmApiKey'] ?? '') ?: null,
+    ':nxdn_startup'     => ($data['NxdnStartup'] ?? '') ?: null,
+    ':nxdn_ran'         => ($data['NxdnRAN'] ?? '') ?: null,
+    ':p25_startup'      => ($data['P25Startup'] ?? '') ?: null,
+    ':p25_nac'          => ($data['P25NAC'] ?? '') ?: null,
   ]);
 
   $count = 0;

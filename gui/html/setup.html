@@ -95,6 +95,8 @@
     .tile.dstar   { --accent: #64a8ff; }   /* blau */
     .tile.ysf     { --accent: #b889f4; }   /* lila */
     .tile.dmr     { --accent: #3ddc97; }   /* grün */
+    .tile.nxdn    { --accent: #a0a0a0; }   /* grau */
+    .tile.p25     { --accent: #c060c0; }   /* violett */
     .tile.actions-tile { --accent: #e5484d; }
 
     /* linke Akzent-Leiste an jeder Kachel */
@@ -116,6 +118,8 @@
     .tile.dstar    h2::before{content:"✳️";}
     .tile.ysf      h2::before{content:"🟦";}
     .tile.dmr      h2::before{content:"📡";}
+    .tile.nxdn     h2::before{content:"🔘";}
+    .tile.p25      h2::before{content:"🟣";}
     .tile.actions-tile h2::before { content: "⚙️"; }
 
     /* Buttons etwas „saftiger“ */
@@ -348,6 +352,40 @@
           <div class="field"></div>
         </div>
          -->
+      </section>
+
+      <!-- TILE: NXDN -->
+      <section class="tile nxdn">
+        <h2>NXDN</h2>
+        <div class="row">
+          <div class="field">
+            <label for="NxdnStartup">Startup Reflector</label>
+            <input id="NxdnStartup" name="NxdnStartup" class="mono" placeholder="65000" />
+            <div class="hint">Default NXDN reflector (e.g. 65000)</div>
+          </div>
+          <div class="field">
+            <label for="NxdnRAN">RAN</label>
+            <input id="NxdnRAN" name="NxdnRAN" type="number" inputmode="numeric" class="mono" min="1" max="64" value="1" />
+            <div class="hint">Radio Access Number (1–64)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TILE: P25 -->
+      <section class="tile p25">
+        <h2>P25</h2>
+        <div class="row">
+          <div class="field">
+            <label for="P25Startup">Startup Reflector</label>
+            <input id="P25Startup" name="P25Startup" class="mono" placeholder="10100" />
+            <div class="hint">Default P25 reflector (e.g. 10100)</div>
+          </div>
+          <div class="field">
+            <label for="P25NAC">NAC</label>
+            <input id="P25NAC" name="P25NAC" class="mono" value="293" />
+            <div class="hint">Network Access Code (hex, e.g. 293)</div>
+          </div>
+        </div>
       </section>
 
       <!-- TILE: ACTIONS -->
@@ -745,6 +783,14 @@
         setVal('Password',      pick('Password'));
         setVal('Name',          pick('Name'));
         setVal('BmApiKey',      pick('BmApiKey'));  // setVal kann fehlende Elemente handeln
+
+        // NXDN
+        setVal('NxdnStartup',   pick('NxdnStartup'));
+        setVal('NxdnRAN',       pick('NxdnRAN'));
+
+        // P25
+        setVal('P25Startup',    pick('P25Startup'));
+        setVal('P25NAC',        pick('P25NAC'));
 
         // Nach dem Befüllen Default-Flags neu anwenden
         if (window.__updateFreqHint) window.__updateFreqHint();

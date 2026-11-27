@@ -973,7 +973,7 @@
 
       async function loadStatus() {
         try {
-          const r = await fetch("api.php?q=status", { cache: "no-store" });
+          const r = await fetch("api?q=status", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const d = await r.json();
           if (d && typeof d === "object") renderStatus(d);
@@ -984,7 +984,7 @@
 
       async function loadLastHeard() {
         try {
-          const r = await fetch("api.php?q=lastheard", { cache: "no-store" });
+          const r = await fetch("api?q=lastheard", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const rows = await r.json();
           renderLastHeard(Array.isArray(rows) ? rows : []);
@@ -995,7 +995,7 @@
 
       async function loadReflector() {
         try {
-          const r = await fetch("api.php?q=reflector", { cache: "no-store" });
+          const r = await fetch("api?q=reflector", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const d = await r.json();
           if (d && typeof d === "object") renderReflector(d);
@@ -1008,7 +1008,7 @@
         const el = document.getElementById("ysf-options");
         if (!el) return;
 
-        // api.php?q=config_inbox liefert "Options" (alias für ysf_options)
+        // api?q=config_inbox liefert "Options" (alias für ysf_options)
         const txt = (cfg && (cfg.Options || cfg.ysf_options)) ? String(cfg.Options || cfg.ysf_options).trim() : "";
 
         if (txt) {
@@ -1022,7 +1022,7 @@
 
       async function loadYsfOptions() {
         try {
-          const r = await fetch("api.php?q=config_inbox", { cache: "no-store" });
+          const r = await fetch("api?q=config_inbox", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const cfg = await r.json();
           renderYsfOptions(cfg);
@@ -1036,7 +1036,7 @@
 
       async function loadActivityByMode() {
         try {
-          const r = await fetch("api.php?q=activityByMode48h", { cache: "no-store" });
+          const r = await fetch("api?q=activityByMode48h", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const d = await r.json(); // { dstar: n, ysf: n, dmr: n }
 
@@ -1092,7 +1092,7 @@
 
       async function loadActivityByModeSplit() {
         try {
-          const r = await fetch("api.php?q=activityByMode48hSplit", { cache: "no-store" });
+          const r = await fetch("api?q=activityByMode48hSplit", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const d = await r.json(); // { dstar:{RF,NET}, ysf:{RF,NET}, dmr:{RF,NET} }
 
@@ -1210,7 +1210,7 @@
 
       async function loadHeatmap30d() {
         try {
-          const r = await fetch("api.php?q=heatmap30d", { cache: "no-store" });
+          const r = await fetch("api?q=heatmap30d", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const rows = await r.json();
           const data = (Array.isArray(rows) ? rows : []).map((x) => ({
@@ -1365,7 +1365,7 @@
 
       async function loadActivity() {
         try {
-          const r = await fetch("api.php?q=activity48h", { cache: "no-store" });
+          const r = await fetch("api?q=activity48h", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const rows = await r.json(); // [{hour, rf, net}, ...]
 
@@ -1433,7 +1433,7 @@
       let avgDurationByModeChart;
       async function loadAvgDurationByMode() {
         try {
-          const r = await fetch("api.php?q=avgDurationByMode", { cache: "no-store" });
+          const r = await fetch("api?q=avgDurationByMode", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           // Erwartet: [{mode:"D-Star", avg:10.41}, {mode:"DMR", avg:16.53}, {mode:"YSF", avg:10.02}]
           const rows = await r.json();
@@ -1487,7 +1487,7 @@
       let callsignTop10CountChart;
       async function loadCallsignTop10Count() {
         try {
-          const r = await fetch("api.php?q=callsignTop10Count", { cache: "no-store" });
+          const r = await fetch("api?q=callsignTop10Count", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           // Erwartet: [{callsign:"DJ0ABR", cnt:43}, ...] bereits Top10 sortiert
           const rows = await r.json();
@@ -1539,7 +1539,7 @@
       let callsignTop10DurationChart;
       async function loadCallsignTop10Duration() {
         try {
-          const r = await fetch("api.php?q=callsignTop10Duration", { cache: "no-store" });
+          const r = await fetch("api?q=callsignTop10Duration", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           // Erwartet: [{callsign:"DO6HM", sec:589.283}, ...] bereits Top10 sortiert
           const rows = await r.json();
@@ -1596,7 +1596,7 @@
 
       async function loadHallOfFame(sinceHours = 720, limit = 10) {
         try {
-          const url = `api.php?q=hallOfFame&since_h=${sinceHours}&limit=${limit}`;
+          const url = `api?q=hallOfFame&since_h=${sinceHours}&limit=${limit}`;
           const r = await fetch(url, { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const rows = await r.json(); // [{callsign, qso_count, total_sec, avg_sec, score, country_code?}, ...]
@@ -1714,7 +1714,7 @@
 
       async function loadLocalConfig() {
         try {
-          const r = await fetch("api.php?q=localconfig", { cache: "no-store" });
+          const r = await fetch("api?q=localconfig", { cache: "no-store" });
           if (!r.ok) throw new Error(r.status + " " + r.statusText);
           const d = await r.json();
           // Optional: clientseitig ein paar Typen nach Number wandeln
@@ -1866,7 +1866,7 @@
         if (!el) return;
 
         try {
-          const r = await fetch("api.php?q=bm_tgs", { cache: "no-store" });
+          const r = await fetch("api?q=bm_tgs", { cache: "no-store" });
 
           // JSON immer versuchen, auch bei !ok
           let payload = null;

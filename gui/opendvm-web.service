@@ -1,0 +1,23 @@
+[Unit]
+Description=OpenDVM Web Interface (Flask/Gunicorn)
+After=network.target mariadb.service
+Wants=mariadb.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/opendvm/flask_app
+ExecStart=/opt/opendvm/flask_venv/bin/gunicorn \
+    --bind 0.0.0.0:8080 \
+    --workers 2 \
+    --timeout 30 \
+    --access-logfile - \
+    wsgi:app
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

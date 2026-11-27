@@ -134,7 +134,7 @@ base_packages() {
     libasound2-dev libfftw3-dev libgps-dev \
     libwxgtk3.2-dev logrotate curl ca-certificates \
     libmariadb-dev libmariadb-dev-compat mariadb-server \
-    apache2 php libapache2-mod-php php-mysql wget php-curl
+    python3 python3-venv python3-dev wget
   apt-get autoremove -y || true
   apt-get clean || true
 }
@@ -206,9 +206,28 @@ install_logrotate_snippets() {
 
 install_gui_and_parser() {
   log "Installing GUI & Parser..."
-  cp -r gui/html/* /var/www/html
+
+  # --- Flask web app ---
+  install -d -m 755 /opt/opendvm/flask_app
+  install -d -m 755 /opt/opendvm/html
+  cp -r gui/flask_app/* /opt/opendvm/flask_app/
+  cp -r gui/html/* /opt/opendvm/html/
+
+  # Create / update Python venv & install deps
+  if [[ ! -d /opt/opendvm/flask_venv ]]; then
+    python3 -m venv /opt/opendvm/flask_venv
+  fi
+  /opt/opendvm/flask_venv/bin/pip install --upgrade pip
+  /opt/opendvm/flask_venv/bin/pip install -r /opt/opendvm/flask_app/requirements.txt
+
+  chown -R www-data:www-data /opt/opendvm
+
+  # --- C++ components (status daemon & config parser) ---
   ( cd gui && ./compile.sh )
   ( cd gui/parser && make clean && make )
+
+  # --- systemd units ---
+  install_file "gui/opendvm-web.service" "/etc/systemd/system/opendvm-web.service" 644
   install_file "gui/mmdvm-status.service" "/etc/systemd/system/mmdvm-status.service" 644
   install_file "gui/mmdvm-DVconfig.service" "/etc/systemd/system/mmdvm-DVconfig.service" 644
   log "GUI & Parser installed."
@@ -274,6 +293,7 @@ systemd_enable_and_restart_all() {
   systemctl enable p25gateway || true
   systemctl enable mmdvm-status.service || true
   systemctl enable mmdvm-DVconfig.service || true
+  systemctl enable opendvm-web.service || true
   log "Services enabled."
   systemctl restart mmdvmhost || true
   systemctl restart ysfgateway || true
@@ -283,6 +303,7 @@ systemd_enable_and_restart_all() {
   systemctl restart p25gateway || true
   systemctl restart mmdvm-status.service || true
   systemctl restart mmdvm-DVconfig.service || true
+  systemctl restart opendvm-web.service || true
   log "Services started."
 }
 

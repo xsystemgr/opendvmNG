@@ -689,7 +689,7 @@
       state.textContent = 'saving…';
       try{
         const body = serializeForm(form);
-        const r = await fetch('save_config.php', {
+        const r = await fetch('save_config', {
           method:'POST',
           headers:{'Content-Type':'application/x-www-form-urlencoded'},
           body
@@ -732,7 +732,7 @@
 
     (async function preload() {
         try {
-        const r = await fetch('api.php?q=config_inbox', { cache: 'no-store' });
+        const r = await fetch('api?q=config_inbox', { cache: 'no-store' });
         if (!r.ok) return;
         const d = await r.json();
         if (!d || typeof d !== 'object') return;
@@ -789,7 +789,7 @@
             }
 
             try {
-              const r = await fetch('ysf_command.php', {
+              const r = await fetch('ysf_command', {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/x-www-form-urlencoded'
@@ -873,7 +873,7 @@
     // === Load D-Star reflector lists from host files ===
     (async function loadReflectorLists() {
       try {
-        const r = await fetch('api.php?q=reflector_lists', { cache: 'no-store' });
+        const r = await fetch('api?q=reflector_lists', { cache: 'no-store' });
         if (!r.ok) return;
         const d = await r.json();
         if (!d || typeof d !== 'object') return;
